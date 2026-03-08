@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Analysis Tool</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <!-- Chart.js from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ============================================================ HEADER -->
+<header>
+  <div class="header-inner">
+    <h1>📈 Stock Analysis Tool</h1>
+    <nav>
+      <button class="tab-btn active" data-tab="analyze">Analyze</button>
+      <button class="tab-btn" data-tab="compare">Compare</button>
+      <button class="tab-btn" data-tab="watchlist">Watchlist</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ============================================================ MAIN -->
+<main>
+
+  <!-- ========================== TAB: ANALYZE ========================= -->
+  <section id="tab-analyze" class="tab-section active">
+    <div class="search-bar">
+      <input id="analyze-input" type="text" placeholder="Enter ticker (e.g. NVDA)" autocomplete="off" />
+      <select id="period-select">
+        <option value="1mo">1 Month</option>
+        <option value="3mo">3 Months</option>
+        <option value="6mo" selected>6 Months</option>
+        <option value="1y">1 Year</option>
+        <option value="2y">2 Years</option>
+        <option value="5y">5 Years</option>
+      </select>
+      <button id="analyze-btn" class="btn-primary">Analyze</button>
+    </div>
+
+    <div id="analyze-error" class="error-msg hidden"></div>
+    <div id="analyze-loading" class="loading hidden">Fetching data…</div>
+
+    <div id="analyze-result" class="hidden">
+      <!-- Stock header card -->
+      <div class="card stock-header">
+        <div>
+          <h2 id="a-name"></h2>
+          <span id="a-sector" class="badge badge-sector"></span>
+          <span id="a-industry" class="badge badge-industry"></span>
+        </div>
+        <div class="price-block">
+          <span id="a-price" class="big-price"></span>
+          <span id="a-rec-badge" class="rec-badge"></span>
+        </div>
+      </div>
+
+      <!-- Metrics grid -->
+      <div class="grid-3">
+        <div class="card metric-card">
+          <h3>Fundamentals</h3>
+          <table class="metric-table">
+            <tbody id="a-fundamentals"></tbody>
+          </table>
+        </div>
+        <div class="card metric-card">
+          <h3>Technical Signals</h3>
+          <table class="metric-table">
+            <tbody id="a-technicals"></tbody>
+          </table>
+        </div>
+        <div class="card metric-card">
+          <h3>Undervalued Score
+            <span id="a-uv-score" class="uv-score-badge"></span>
+          </h3>
+          <p id="a-uv-verdict" class="uv-verdict"></p>
+          <ul id="a-uv-reasons" class="uv-reasons"></ul>
+        </div>
+      </div>
+
+      <!-- Recommendation signals -->
+      <div class="card">
+        <h3>Recommendation Signals</h3>
+        <div id="a-signals" class="signals-grid"></div>
+      </div>
+
+      <!-- Price chart -->
+      <div class="card">
+        <div class="chart-header">
+          <h3>Price History</h3>
+        </div>
+        <canvas id="price-chart" height="90"></canvas>
+      </div>
+
+      <!-- Description -->
+      <div class="card">
+        <h3>About</h3>
+        <p id="a-desc" class="description-text"></p>
+      </div>
+
+      <!-- Watchlist / Alert controls -->
+      <div class="card action-card">
+        <button id="a-watch-btn" class="btn-secondary">➕ Add to Watchlist</button>
+        <div class="alert-form">
+          <label>Alert when price goes</label>
+          <select id="a-alert-type">
+            <option value="above">Above</option>
+            <option value="below">Below</option>
+          </select>
+          <input id="a-alert-price" type="number" min="0" step="0.01" placeholder="Price" />
+          <button id="a-alert-btn" class="btn-secondary">🔔 Set Alert</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================== TAB: COMPARE ========================= -->
+  <section id="tab-compare" class="tab-section hidden">
+    <div class="search-bar">
+      <input id="compare-input" type="text" placeholder="e.g. NVDA, AMD, INTC" autocomplete="off" />
+      <button id="compare-btn" class="btn-primary">Compare</button>
+    </div>
+
+    <div id="compare-error" class="error-msg hidden"></div>
+    <div id="compare-loading" class="loading hidden">Fetching data for all symbols…</div>
+    <div id="compare-result" class="hidden"></div>
+  </section>
+
+  <!-- ========================== TAB: WATCHLIST ======================= -->
+  <section id="tab-watchlist" class="tab-section hidden">
+    <div class="watchlist-header">
+      <h2>My Watchlist</h2>
+      <button id="check-alerts-btn" class="btn-secondary">🔔 Check Alerts</button>
+    </div>
+    <div id="alert-notifications" class="alert-notifications hidden"></div>
+    <div id="watchlist-container">
+      <p class="empty-msg">Your watchlist is empty. Search for a stock and add it!</p>
+    </div>
+
+    <h3 class="section-title">Active Alerts</h3>
+    <div id="alerts-container">
+      <p class="empty-msg">No alerts set.</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
