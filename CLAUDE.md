@@ -82,6 +82,11 @@ data/holdings-report-*.csv ──analyze.py──▶ portfolio.json ──build_
   and writes the dashboard datasets plus `index.json` (the page `dashboard/index.html` wrapped for upload).
 - `/review-portfolio` (`.claude/skills/review-portfolio/`) does the monthly refresh: numbers,
   research, calls and publish.
+- `mcp_server.py`: a read-only MCP server (stdio, registered in `.mcp.json` as `wealthsimple-portfolio`)
+  over the same exports. Tools: `list_exports`, `get_holdings`, `get_allocation`, `get_concentration`,
+  `compare_exports`, `get_recommendations`, `get_quote`. Prefer these tools for quick portfolio questions.
+  It uses `mcp` 2.x (`MCPServer`, not the 1.x `FastMCP`); raise `ToolError` for messages the model should
+  see. Nothing may print to stdout, because stdout carries the protocol.
 - Dashboard: https://claude.ai/artifact/2JGQ3jjZh5SsxFPBR5cR4X
 
 Conventions:
