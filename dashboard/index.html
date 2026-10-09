@@ -1,0 +1,385 @@
+<style>
+.pf { display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+.pf-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.pf-head p { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); max-width: 68ch; line-height: 1.5; }
+.pf-head .pf-asof { font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-sm); }
+.pf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--cds-gap-md); }
+.pf-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.pf-kpi .pf-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+.pf-kpi .pf-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin-top: var(--cds-gap-xs); min-height: 1.3em; }
+.pf-kpi .pf-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+.pf-good { color: var(--color-ok); }
+.pf-bad { color: var(--color-bad); }
+.pf-warn { color: var(--color-warn); }
+.pf-section h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--cds-gap-md); }
+.pf-card h3 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.pf-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 var(--cds-gap-md); line-height: 1.45; }
+.pf-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
+.pf-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pf-sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.pf-bars { position: relative; display: grid; gap: 8px; min-height: 12rem; }
+.pf-bar-row { display: grid; grid-template-columns: 6.5rem 1fr 3.4rem; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); }
+.pf-bar-row .pf-k { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-bar-row .pf-v { text-align: right; color: var(--color-fg-muted); }
+.pf-track { position: relative; display: flex; height: 14px; border-radius: 4px; overflow: hidden; background: var(--cds-chart-grid); }
+.pf-cap { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--cds-chart-reference); }
+.pf-track > i { display: block; height: 100%; }
+.pf-pair { display: grid; gap: 3px; }
+.pf-pair .pf-track { height: 9px; background: transparent; }
+.pf-pair .pf-track > i { border-radius: 4px; }
+.pf-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.pf-tip .pf-tip-h { color: var(--cds-text-secondary); margin-bottom: 2px; }
+.pf-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); margin-bottom: var(--cds-gap-md); }
+.pf-chip { font: inherit; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.pf-chip[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+.pf-chip:focus-visible, .pf-th:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.pf-tablewrap { overflow: auto; max-height: 34rem; }
+.pf-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); }
+.pf-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); border-bottom: 1px solid var(--color-border-line); padding: 6px 8px; white-space: nowrap; }
+.pf-th { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.pf-table td { padding: 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.pf-table td.pf-num, .pf-table th.pf-num { text-align: right; }
+.pf-table td.pf-sym { font-weight: var(--cds-font-weight-medium); }
+.pf-table td.pf-why { min-width: 16rem; color: var(--color-fg-muted); line-height: 1.4; }
+.pf-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+.pf-pill.Add { color: var(--color-ok); background: color-mix(in srgb, var(--color-ok) 14%, transparent); }
+.pf-pill.Sell { color: var(--color-bad); background: color-mix(in srgb, var(--color-bad) 14%, transparent); }
+.pf-pill.Trim { color: var(--color-warn); background: color-mix(in srgb, var(--color-warn) 16%, transparent); }
+.pf-pill.Consolidate { color: var(--color-warn); background: color-mix(in srgb, var(--color-warn) 16%, transparent); }
+.pf-pill.Hold { color: var(--color-fg-muted); background: color-mix(in srgb, var(--color-fg-muted) 12%, transparent); }
+@media (max-width: 640px) { .pf-hide-sm { display: none; } }
+.pf-ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--cds-gap-md); }
+.pf-idea { display: grid; gap: var(--cds-gap-xs); align-content: start; }
+.pf-idea-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); }
+.pf-idea-sym { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-weight: 400; }
+.pf-idea-amt { font-weight: var(--cds-font-weight-medium); }
+.pf-idea-name { font-weight: var(--cds-font-weight-medium); }
+.pf-idea-meta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pf-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-xs) var(--cds-gap-md); margin: var(--cds-gap-xs) 0; padding-block: var(--cds-pad-sm); border-block: 1px solid var(--color-border-line); }
+.pf-stats dt { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pf-stats dd { margin: 0; font-weight: var(--cds-font-weight-medium); }
+.pf-idea p { margin: 0; font-size: var(--cds-font-size-caption); line-height: 1.45; }
+.pf-idea .pf-risk { color: var(--color-fg-muted); }
+.pf-notes ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--cds-gap-xs); line-height: 1.5; max-width: 75ch; }
+.pf-fail { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); min-height: inherit; }
+.pf-fail::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); }
+[data-dash-source-state=empty] { color: transparent; }
+[data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+</style>
+
+<div class="pf">
+  <header class="pf-head">
+    <h1 id="top">TFSA portfolio review</h1>
+    <p id="takeaway">You're up <b data-source="summary" data-field="total_gain_pct" data-row="0" class="dash-skeleton">—</b> overall, but <b data-source="summary" data-field="us_pct" data-row="0" class="dash-skeleton">—</b> of the account is in US stocks and <b data-source="summary" data-field="top_lookthrough_symbol" data-row="0" class="dash-skeleton">—</b> alone is <b data-source="summary" data-field="top_lookthrough_pct" data-row="0" class="dash-skeleton">—</b> once your ETFs are counted. Sell, trim or consolidate <b data-source="summary" data-field="sell_count" data-row="0" class="dash-skeleton">—</b> positions to free about <b data-source="summary" data-field="cash_freed" data-row="0" class="dash-skeleton">—</b> for healthcare, Canadian stocks and real assets.</p>
+    <p class="pf-asof">Wealthsimple export as of <span data-source="summary" data-field="as_of" data-row="0" class="dash-skeleton">—</span> · USD converted at <span data-source="summary" data-field="usdcad" data-row="0" class="dash-skeleton">—</span> CAD (Bank of Canada, <span data-source="summary" data-field="usdcad_date" data-row="0" class="dash-skeleton">—</span>) · analyst data from Yahoo Finance · all figures in CAD</p>
+  </header>
+
+  <section class="pf-kpis" id="kpis" aria-label="Headline figures">
+    <div class="pf-card pf-kpi">
+      <div class="pf-label">Account value</div>
+      <div class="pf-big" data-source="summary" data-field="total_value" data-row="0">—</div>
+      <div class="pf-sub">Cost basis <span data-source="summary" data-field="total_book" data-row="0">—</span></div>
+    </div>
+    <div class="pf-card pf-kpi">
+      <div class="pf-label">Unrealized gain</div>
+      <div class="pf-big pf-good" data-source="summary" data-field="total_gain" data-row="0">—</div>
+      <div class="pf-sub"><span data-source="summary" data-field="total_gain_pct" data-row="0">—</span> on cost, FX included</div>
+    </div>
+    <div class="pf-card pf-kpi">
+      <div class="pf-label">In US stocks</div>
+      <div class="pf-big pf-warn" data-source="summary" data-field="us_pct" data-row="0">—</div>
+      <div class="pf-sub">Canada <span data-source="summary" data-field="canada_pct" data-row="0">—</span> · International <span data-source="summary" data-field="intl_pct" data-row="0">—</span></div>
+    </div>
+    <div class="pf-card pf-kpi">
+      <div class="pf-label">Positions</div>
+      <div class="pf-big" data-source="summary" data-field="position_count" data-row="0">—</div>
+      <div class="pf-sub"><span data-source="summary" data-field="under_1pct_count" data-row="0">—</span> are under 1% of the account</div>
+    </div>
+  </section>
+
+  <section class="pf-section" id="exposure">
+    <h2>Where your money really sits</h2>
+    <div class="pf-grid">
+      <div class="pf-card">
+        <h3 id="lookthrough-title">Biggest exposures, ETFs included</h3>
+        <p class="pf-note">Your direct shares plus what QQC, VFV and XEQT hold for you, from each fund's published top holdings. The dashed line is your 10% cap per company.</p>
+        <div class="pf-legend" id="lt-legend"></div>
+        <div class="pf-bars dash-skeleton" id="lookthrough" data-source="lookthrough summary"></div>
+      </div>
+      <div class="pf-card">
+        <h3 id="allocation-title">Allocation now vs after the plan</h3>
+        <p class="pf-note">Share of the account by category, before and after the sells and the new starter positions below.</p>
+        <div class="pf-legend" id="al-legend"></div>
+        <div class="pf-bars dash-skeleton" id="allocation" data-source="allocation"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-section" id="calls">
+    <h2>What to do with each position</h2>
+    <div class="pf-card">
+      <div class="pf-filters" id="filters" role="group" aria-label="Filter by action"></div>
+      <div class="pf-tablewrap">
+        <table class="pf-table" id="positions" data-source="positions" data-row-key="symbol">
+          <thead><tr>
+            <th data-field="symbol"><button class="pf-th" data-sort="symbol" type="button">Ticker</button></th>
+            <th data-field="name" class="pf-hide-sm"><button class="pf-th" data-sort="name" type="button">Name</button></th>
+            <th data-field="weight" class="pf-num"><button class="pf-th" data-sort="weight" type="button">Weight</button></th>
+            <th data-field="value" class="pf-num pf-hide-sm"><button class="pf-th" data-sort="value" type="button">Value</button></th>
+            <th data-field="gain_pct" class="pf-num"><button class="pf-th" data-sort="gain_pct" type="button">Return</button></th>
+            <th data-field="upside_pct" class="pf-num"><button class="pf-th" data-sort="upside_pct" type="button" title="Average analyst 12-month target vs today's price">To target</button></th>
+            <th data-field="action"><button class="pf-th" data-sort="action" type="button">Call</button></th>
+            <th data-field="why">Why</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-section" id="ideas-section">
+    <h2>New ideas for the freed cash</h2>
+    <p class="pf-note">Starter sizes add up to roughly what the sells free. Each one fills a gap: healthcare, Canadian quality, real assets, and Canadian and international exposure.</p>
+    <div class="pf-ideas" id="ideas" data-source="ideas"></div>
+  </section>
+
+  <section class="pf-section pf-notes" id="notes">
+    <h2>TFSA notes</h2>
+    <div class="pf-card">
+      <ul>
+        <li>Selling inside a TFSA is tax-free, so the cleanup costs only trading spreads and FX on the US-listed pieces.</li>
+        <li>Wealthsimple charges about 1.5% to convert CAD to USD without a USD account. For new US names, prefer the CAD-hedged CDR when one exists.</li>
+        <li>US dividends lose 15% to withholding tax in a TFSA, and that includes the ones paid inside VFV and QQC. Canadian dividends (TD, BN) pay out in full.</li>
+        <li>Each monthly contribution: about 60% to XEQT and 40% to the best Add name that month. After a market drop of 15% or more, tilt toward the Add names.</li>
+        <li>Your rules: no company above 10% of the account counting ETF holdings, no penny or meme stocks, and new mid-caps start at 1-2%.</li>
+        <li>This is analysis, not licensed financial advice. Size each trade to what you're comfortable losing.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const cad = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
+  const cad2 = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 2 });
+  const pct = (v, signed) => (signed && v > 0 ? '+' : '') + Number(v).toFixed(1) + '%';
+  const FMT = {
+    total_value: v => cad.format(v), total_book: v => cad.format(v), cash_freed: v => cad.format(v),
+    total_gain: v => (v > 0 ? '+' : '') + cad.format(v),
+    total_gain_pct: v => pct(v, true), us_pct: v => pct(v), canada_pct: v => pct(v), intl_pct: v => pct(v),
+    top_lookthrough_pct: v => pct(v), usdcad: v => Number(v).toFixed(3),
+    as_of: v => d3.utcFormat('%b %-d, %Y')(new Date(v + 'T00:00:00Z')),
+    usdcad_date: v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? d3.utcFormat('%b %-d')(new Date(v + 'T00:00:00Z')) : String(v),
+    position_count: v => String(v), top_lookthrough_symbol: v => String(v), under_1pct_count: v => String(v), sell_count: v => String(v),
+  };
+  const ACTIONS = ['All', 'Add', 'Hold', 'Trim', 'Consolidate', 'Sell'];
+  let filter = 'All';
+  let sort = { key: 'weight', dir: -1 };
+
+  const fail = (el) => { el.textContent = ''; const d = document.createElement('div'); d.className = 'pf-fail'; d.textContent = 'Failed to load'; el.appendChild(d); };
+
+  function legend(el, items) {
+    el.textContent = '';
+    items.forEach(([label, color]) => {
+      const s = document.createElement('span');
+      const sw = document.createElement('i'); sw.className = 'pf-sw'; sw.style.background = color;
+      s.append(sw, document.createTextNode(label)); el.appendChild(s);
+    });
+  }
+
+  function tooltip(box, row, html) {
+    let tip = box.querySelector('.pf-tip');
+    row.addEventListener('mousemove', (e) => {
+      if (!tip) { tip = document.createElement('div'); tip.className = 'pf-tip'; box.appendChild(tip); }
+      tip.textContent = '';
+      html(tip);
+      tip.hidden = false;
+      const b = box.getBoundingClientRect();
+      const x = Math.min(e.clientX - b.left + 12, b.width - tip.offsetWidth);
+      tip.style.left = Math.max(0, x) + 'px';
+      tip.style.top = (e.clientY - b.top + 14) + 'px';
+    });
+    row.addEventListener('mouseleave', () => { if (tip) tip.hidden = true; });
+  }
+  const tipLine = (tip, color, label, value) => {
+    const d = document.createElement('div');
+    if (color) { const sw = document.createElement('i'); sw.className = 'pf-sw'; sw.style.background = color; sw.style.marginRight = '6px'; d.appendChild(sw); }
+    d.appendChild(document.createTextNode(label + ': ' + value)); tip.appendChild(d);
+  };
+
+  function drawSummary() {
+    const s = dash.data('summary');
+    document.querySelectorAll('[data-source="summary"]').forEach(el => {
+      if (s.status !== 'ok') { if (s.status === 'error') el.textContent = '—'; return; }
+      el.classList.remove('dash-skeleton');
+      const v = s.data[0] && s.data[0][el.dataset.field];
+      el.textContent = v == null ? '—' : FMT[el.dataset.field](v);
+    });
+  }
+
+  function drawLookthrough() {
+    const box = document.getElementById('lookthrough');
+    const s = dash.data('lookthrough');
+    legend(document.getElementById('lt-legend'), [['Owned directly', dash.colors[0]], ['Held through ETFs', 'var(--cds-chart-muted)'], ['Over your 10% cap', 'var(--cds-chart-status-critical)']]);
+    if (s.status === 'error') { box.classList.remove('dash-skeleton'); return fail(box); }
+    if (s.status !== 'ok') return;
+    box.classList.remove('dash-skeleton');
+    box.textContent = '';
+    const rows = s.data.map(r => ({ ...r, direct: Number(r.direct), total: Number(r.total), pct: Number(r.pct) }));
+    const sum = dash.data('summary');
+    const cap = sum.status === 'ok' && sum.data[0] ? Number(sum.data[0].max_position_pct) : null;
+    // Scale in % of account so the cap line sits at its true place.
+    const max = Math.max(d3.max(rows, r => r.pct) || 1, cap ? cap * 1.08 : 0);
+    rows.forEach(r => {
+      const via = Math.max(0, r.total - r.direct);
+      const over = cap != null && r.pct > cap;
+      const directPct = r.total ? r.pct * r.direct / r.total : 0;
+      const row = document.createElement('div'); row.className = 'pf-bar-row';
+      const k = document.createElement('div'); k.className = 'pf-k' + (over ? ' pf-bad' : ''); k.textContent = r.symbol;
+      const track = document.createElement('div'); track.className = 'pf-track';
+      const a = document.createElement('i'); a.style.width = (directPct / max * 100) + '%';
+      a.style.background = over ? 'var(--cds-chart-status-critical)' : dash.colors[0];
+      const b = document.createElement('i'); b.style.width = ((r.pct - directPct) / max * 100) + '%'; b.style.background = 'var(--cds-chart-muted)';
+      track.append(a, b);
+      if (cap != null) {
+        const line = document.createElement('span'); line.className = 'pf-cap'; line.style.left = (cap / max * 100) + '%';
+        track.appendChild(line);
+      }
+      const v = document.createElement('div'); v.className = 'pf-v'; v.textContent = pct(r.pct);
+      row.append(k, track, v); box.appendChild(row);
+      tooltip(box, row, tip => {
+        const h = document.createElement('div'); h.className = 'pf-tip-h'; h.textContent = r.symbol + ' · ' + pct(r.pct) + ' of account'; tip.appendChild(h);
+        tipLine(tip, dash.colors[0], 'Direct', cad.format(r.direct));
+        tipLine(tip, 'var(--cds-chart-muted)', 'Through ETFs', cad.format(via));
+      });
+    });
+  }
+
+  function drawAllocation() {
+    const box = document.getElementById('allocation');
+    const s = dash.data('allocation');
+    legend(document.getElementById('al-legend'), [['Now', 'var(--cds-chart-muted)'], ['After the plan', dash.colors[1]]]);
+    if (s.status === 'error') { box.classList.remove('dash-skeleton'); return fail(box); }
+    if (s.status !== 'ok') return;
+    box.classList.remove('dash-skeleton');
+    box.textContent = '';
+    const rows = s.data.map(r => ({ ...r, now_pct: Number(r.now_pct), after_pct: Number(r.after_pct) }));
+    const max = d3.max(rows, r => Math.max(r.now_pct, r.after_pct)) || 1;
+    rows.forEach(r => {
+      const row = document.createElement('div'); row.className = 'pf-bar-row';
+      const k = document.createElement('div'); k.className = 'pf-k'; k.textContent = r.category; k.title = r.category;
+      const pair = document.createElement('div'); pair.className = 'pf-pair';
+      [[r.now_pct, 'var(--cds-chart-muted)'], [r.after_pct, dash.colors[1]]].forEach(([val, col]) => {
+        const t = document.createElement('div'); t.className = 'pf-track';
+        const i = document.createElement('i'); i.style.width = (val / max * 100) + '%'; i.style.background = col;
+        t.appendChild(i); pair.appendChild(t);
+      });
+      const d = r.after_pct - r.now_pct;
+      const v = document.createElement('div'); v.className = 'pf-v'; v.textContent = Math.abs(d) < 0.05 ? '·' : pct(d, true);
+      row.append(k, pair, v); box.appendChild(row);
+      tooltip(box, row, tip => {
+        const h = document.createElement('div'); h.className = 'pf-tip-h'; h.textContent = r.category; tip.appendChild(h);
+        tipLine(tip, 'var(--cds-chart-muted)', 'Now', pct(r.now_pct));
+        tipLine(tip, dash.colors[1], 'After', pct(r.after_pct));
+      });
+    });
+  }
+
+  function drawFilters(rows) {
+    const el = document.getElementById('filters');
+    el.textContent = '';
+    ACTIONS.forEach(a => {
+      const n = a === 'All' ? rows.length : rows.filter(r => r.action === a).length;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pf-chip'; b.id = 'filter-' + a.toLowerCase();
+      b.setAttribute('aria-pressed', String(filter === a));
+      b.textContent = a + ' · ' + n;
+      b.addEventListener('click', () => { filter = a; drawPositions(); });
+      el.appendChild(b);
+    });
+  }
+
+  function drawPositions() {
+    const table = document.getElementById('positions');
+    const body = table.querySelector('tbody');
+    const s = dash.data('positions');
+    body.textContent = '';
+    if (s.status === 'error') { const tr = body.insertRow(); const td = tr.insertCell(); td.colSpan = 8; fail(td); return; }
+    if (s.status !== 'ok') return;
+    const all = s.data.map(r => ({ ...r, weight: Number(r.weight), value: Number(r.value), gain_pct: Number(r.gain_pct),
+      upside_pct: r.upside_pct == null ? null : Number(r.upside_pct) }));
+    drawFilters(all);
+    const rows = all.filter(r => filter === 'All' || r.action === filter)
+      .sort((a, b) => {
+        const x = a[sort.key], y = b[sort.key];
+        if (x == null || y == null) return (x == null) - (y == null);  // blanks last either way
+        return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * sort.dir;
+      });
+    table.querySelectorAll('th').forEach(th => {
+      const btn = th.querySelector('[data-sort]');
+      th.setAttribute('aria-sort', btn && btn.dataset.sort === sort.key ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none');
+    });
+    rows.forEach(r => {
+      const tr = body.insertRow();
+      const c = (text, cls) => { const td = tr.insertCell(); td.textContent = text; if (cls) td.className = cls; return td; };
+      c(r.symbol, 'pf-sym');
+      c(r.name, 'pf-hide-sm');
+      c(pct(r.weight), 'pf-num');
+      c(cad.format(r.value), 'pf-num pf-hide-sm');
+      c(pct(r.gain_pct, true), 'pf-num ' + (r.gain_pct >= 0 ? 'pf-good' : 'pf-bad'));
+      c(r.upside_pct == null ? '' : pct(r.upside_pct, true), 'pf-num');
+      const td = tr.insertCell(); const pill = document.createElement('span');
+      pill.className = 'pf-pill ' + r.action; pill.textContent = r.action; td.appendChild(pill);
+      c(r.why, 'pf-why');
+    });
+  }
+
+  document.querySelectorAll('#positions [data-sort]').forEach(btn => btn.addEventListener('click', () => {
+    const key = btn.dataset.sort;
+    sort = sort.key === key ? { key, dir: -sort.dir } : { key, dir: ['symbol', 'name', 'action'].includes(key) ? 1 : -1 };
+    drawPositions();
+  }));
+
+  function drawIdeas() {
+    const box = document.getElementById('ideas');
+    const s = dash.data('ideas');
+    if (s.status === 'error') return fail(box);
+    if (s.status !== 'ok') return;
+    box.textContent = '';
+    s.data.forEach(r => {
+      const where = 'symbol=' + encodeURIComponent(r.symbol);
+      const card = document.createElement('article'); card.className = 'pf-card pf-idea';
+      const mk = (tag, cls, field, text) => {
+        const e = document.createElement(tag); e.className = cls; e.textContent = text;
+        e.dataset.source = 'ideas'; e.dataset.field = field; e.dataset.where = where; return e;
+      };
+      const top = document.createElement('div'); top.className = 'pf-idea-top';
+      const amt = document.createElement('span'); amt.className = 'pf-idea-amt'; amt.append(mk('span', '', 'starter', cad.format(Number(r.starter))), document.createTextNode(' starter'));
+      top.append(mk('span', 'pf-idea-sym', 'symbol', r.symbol), amt);
+      const meta = document.createElement('div'); meta.className = 'pf-idea-meta';
+      meta.append(mk('span', '', 'listing', r.listing), document.createTextNode(' · fills '), mk('span', '', 'fills', r.fills));
+      const risk = document.createElement('p'); risk.className = 'pf-risk'; risk.appendChild(mk('span', '', 'risk', r.risk));
+      const stats = document.createElement('dl'); stats.className = 'pf-stats';
+      const money = new Intl.NumberFormat('en-CA', { style: 'currency', currency: r.currency || 'CAD', maximumFractionDigits: 2 });
+      [['Price', 'price', v => money.format(v) + ' ' + (r.currency || '')],
+       ['To target', 'upside_pct', v => pct(v, true)],
+       ['Off 52w high', 'off_high_pct', v => pct(v)],
+       ['Fwd P/E', 'forward_pe', v => Number(v).toFixed(1)]].forEach(([label, field, f]) => {
+        const v = r[field];
+        if (v == null) return;
+        const wrap = document.createElement('div');
+        const dt = document.createElement('dt'); dt.textContent = label;
+        wrap.append(dt, mk('dd', '', field, f(Number(v)).trim()));
+        stats.appendChild(wrap);
+      });
+      card.append(top, mk('div', 'pf-idea-name', 'name', r.name), meta, stats,
+        mk('p', '', 'thesis', r.thesis), risk);
+      risk.prepend(document.createTextNode('Risk: '));
+      box.appendChild(card);
+    });
+  }
+
+  dash.onData(() => { drawSummary(); drawLookthrough(); drawAllocation(); drawPositions(); drawIdeas(); });
+})();
+</script>

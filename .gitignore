@@ -1,0 +1,4 @@
+# Personal brokerage exports (contain account numbers)
+data/
+portfolio.json
+__pycache__/
